@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Plus, Trash2, Minus, X, Info, AlertTriangle } from 'lucide-react';
 import {
   LOCAL_ANESTHETICS,
@@ -12,6 +12,7 @@ import {
 } from '../data/drugConstants';
 import GasGauge from './GasGauge';
 import VerificationBanner from './VerificationBanner';
+import { track, EVENTS } from '../lib/analytics';
 
 // Initialize carpules: each drug gets { [defaultEpiRatio or 'plain']: 0 }
 const INITIAL_CARPULES = LOCAL_ANESTHETICS.reduce((acc, drug) => ({
@@ -178,6 +179,17 @@ export default function LocalAnesthesiaCalculator({
       activeDrugCount: Object.keys(drugTotals).length
     };
   }, [addedDrugs, weightKg, isCardiac, isPregnant, patientType, mrdStandard, ageMonths]);
+
+  // Anonymous aggregate counters. Each fires at most once per session and
+  // carries no patient data — see src/lib/analytics.js for the contract.
+  useEffect(() => {
+    if (addedDrugs.length > 0) track(EVENTS.CALC_STARTED);
+    if (calculations.activeDrugCount >= 2) track(EVENTS.CALC_MULTI_AGENT);
+    if (isPediatric) track(EVENTS.MODE_PEDIATRIC);
+    if (calculations.totalFraction > 100) track(EVENTS.WARN_LA);
+    if (calculations.epiFraction > 100) track(EVENTS.WARN_EPI);
+  }, [addedDrugs.length, calculations.activeDrugCount, calculations.totalFraction,
+      calculations.epiFraction, isPediatric]);
 
   // Drug card color helper
   const getDrugColors = (color) => {

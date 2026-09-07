@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Shield, AlertTriangle, Moon, Sun, RefreshCw, Info } from 'lucide-react';
 import GlobalSettings from './components/GlobalSettings';
 import LocalAnesthesiaCalculator from './components/LocalAnesthesiaCalculator';
+import { trackLaunchMode } from './lib/analytics';
 
 function App() {
   // Theme state - check localStorage or system preference
@@ -29,6 +30,9 @@ function App() {
   // Organ impairment state (advisory only — no dose modifications)
   const [hepaticStatus, setHepaticStatus] = useState('none'); // 'none' | 'mild' | 'moderate-severe'
   const [renalImpairment, setRenalImpairment] = useState(false);
+
+  // Record once whether the app was opened as an installed PWA.
+  useEffect(() => { trackLaunchMode(); }, []);
 
   // Apply theme to document
   useEffect(() => {

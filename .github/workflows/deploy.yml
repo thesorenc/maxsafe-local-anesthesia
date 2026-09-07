@@ -31,6 +31,10 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          # Set repository variable GOATCOUNTER_CODE to enable anonymous
+          # usage counting. Unset = analytics stay completely inert.
+          VITE_GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
